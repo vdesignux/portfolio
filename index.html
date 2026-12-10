@@ -84,6 +84,10 @@ header{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(246,246,244,.8
 .nav-li{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--ink-2)}
 .nav-li:hover{color:var(--ink)}
 @media(max-width:640px){.nav-li{display:none}}
+.hero-li{display:none;justify-self:start;align-items:center;gap:6px;margin-top:22px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--rule);padding-bottom:2px}
+.hero-li:hover{color:var(--ink-2)}
+@media(max-width:640px){.hero-li{display:inline-flex}}
+@media(max-width:900px){.wrap.about{padding-top:48px}}
 .res-menu a+a{margin-top:2px}
 
 /* HERO */
@@ -181,7 +185,7 @@ section{border-top:1px solid var(--rule);position:relative}
 .facts .f .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:9px}
 
 /* ABOUT */
-.about{padding-top:22px;padding-bottom:90px;display:grid;grid-template-columns:180px 1fr;gap:24px}
+.about{padding-top:64px;padding-bottom:90px;display:grid;grid-template-columns:180px 1fr;gap:24px}
 .about .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:56px}
 .about p{font-size:14.5px;line-height:1.85;color:var(--ink-2);max-width:48ch}
 .about p+p{margin-top:18px}
@@ -294,6 +298,7 @@ footer{border-top:1px solid var(--rule);padding:80px 0 30px}
     <div class="wrap hero-mid">
       <h1 class="rv">Every constraint is an opportunity to <i>build frictionless experiences.</i></h1>
       <p class="hero-note rv">Product designer who thinks in systems, not silos. I design at the intersection of research, systems and craft — turning ambiguous problems into intuitive, accessible and scalable products.</p>
+      <a class="hero-li rv" href="https://www.linkedin.com/in/vaibhavi-patankar/" target="_blank" rel="noopener">LinkedIn ↗</a>
     </div>
   </section>
 
