@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A True Unit of Work · Vaibhavi Patankar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Work+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="case-study.css" />
+<style>
+  /* Case study accent: the blue from the product screens */
+  :root{--accent:#5C5C63;--accent-t:#ECECE9;--stage:#EFEFEC;--red:#D2272A;--rail:0px}
+  a:hover{color:var(--ink)}
+  html,body{overflow-x:clip}
+  /* One eyebrow size for every uppercase label */
+  .mast .num,.di .k,.back,.bar .who,.f-row a,.f-row span{font-size:11px}
+  .bar{max-width:none;padding:0 74px}
+
+  /* Page frame: 1440 article, 74px gutters, optional outline rail on the left */
+  .art{max-width:1440px;margin:0 auto;padding:0 74px}
+  @media(min-width:1100px){:root{--rail:240px}body{padding-left:var(--rail)}}
+  @media(min-width:1100px) and (max-width:1439px){:root{--rail:220px}.art{padding:0 40px}.split{grid-template-columns:200px minmax(0,1fr);gap:36px}.mast-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:48px}}
+
+  /* Masthead: title and skills on the left, standfirst and domain on the right */
+  .mast{padding:126px 0 74px}
+  .mast .num{color:var(--accent);font-weight:500}
+  .mast-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);column-gap:74px;row-gap:72px;margin-top:40px;align-items:start}
+  .mast h1{margin-top:0;font-size:clamp(38px,4.6vw,64px);max-width:none}
+  .mast .stand{margin-top:8px;font-size:16px;font-weight:400;line-height:1.8;color:var(--ink-2);max-width:62ch}
+  .mk{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px}
+  .mv{font-size:14px;line-height:1.6;color:var(--ink)}
+
+  /* Chapters: a sticky intro card on the left, the narrative on the right */
+  .ch{border-top:1px solid var(--rule);padding:56px 0}
+  .split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start}
+  .intro{position:sticky;top:76px;background:none;border-radius:0;padding:0}
+  .intro .lbl{position:static;display:inline-block;padding:6px 12px;border:1px solid var(--rule-2);border-radius:999px;background:var(--card);color:var(--accent);font-weight:600;font-size:11px;line-height:1;letter-spacing:.1em}
+  .intro h2{margin-top:0;font-size:16px;font-weight:500;line-height:1.5;letter-spacing:-.018em;color:var(--ink);text-wrap:balance}
+  .intro h3{font-size:16px;font-weight:500;line-height:1.5;letter-spacing:-.018em;color:var(--ink)}
+  .intro .di{margin:14px 0 0;border:0;border-top:2px solid var(--accent);border-radius:10px;background:var(--card);box-shadow:0 18px 40px -30px rgba(22,22,26,.35)}
+  .intro .di div{display:block;padding:16px}
+  .intro .di .k{display:block;margin-bottom:10px;font-weight:600;color:var(--accent)}
+  .intro .di .k.b{font-weight:500;color:var(--ink-3)}
+  .intro .di p{font-size:13px;line-height:1.6}
+
+  .nar{min-width:0}
+  .nar>p,.nar .gp{font-size:16px;line-height:1.82;color:var(--ink-2);text-wrap:pretty}
+  .nar>p+p{margin-top:27px}
+  .nar p strong{font-weight:500;color:var(--ink)}
+  .nar h3{font-size:16px;font-weight:500;letter-spacing:-.018em;color:var(--ink);margin:28px 0 22px}
+  .nar>*:first-child{margin-top:0}
+
+  /* Figures sit on a quiet stage, caption centred underneath */
+  .stage{margin:32px 0 0;padding:0;background:transparent;border:0;border-radius:0;overflow:visible}
+  .stage img,.stage video{display:block;width:100%;height:auto;border-radius:12px;background:transparent}
+  .stage figcaption{border:0;padding:14px 8px 0;text-align:center;font-size:13px;line-height:1.7;color:var(--ink-3);text-wrap:pretty}
+
+  /* Pull quote */
+  .nar .pull{margin:32px 0 0}
+  .nar .pull p{font-size:clamp(18px,1.7vw,21px);line-height:1.45}
+
+  /* Icon lists */
+  .ilist{list-style:none;margin:28px 0 0;display:flex;flex-direction:column;gap:24px}
+  .ilist li{position:relative;padding-left:52px;font-size:16px;line-height:1.75;color:var(--ink-2)}
+  .ilist .pi{position:absolute;left:0;top:2px;width:36px;height:36px;border:1px solid var(--rule);border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--red);background:var(--paper)}
+  .ilist .pi svg{width:18px;height:18px}
+  .ilist .pk{display:block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:2px}
+  .ilist strong{display:block;font-size:16px;font-weight:500;color:var(--ink);margin-bottom:2px}
+  .ilist.grey .pi{color:var(--ink-2)}
+  .ilist.grey .pk{color:var(--ink-3)}
+  /* Discovery: stacked error callouts */
+  .ilist.callouts{gap:12px}
+  .ilist.callouts li{padding:21px 23px 21px 75px;background:#F4EDEC;border:1px solid #EAC4C5;border-left:3px solid #EAC4C5;border-radius:6px}
+  .ilist.callouts .pi{left:22px;top:21px;background:transparent;border-color:#E9D3D4}
+  /* Impact: bullets with the lead on its own line */
+  .blist{list-style:none;margin:28px 0 0;display:flex;flex-direction:column;gap:22px}
+  .blist li{position:relative;padding-left:52px;font-size:16px;line-height:1.75;color:var(--ink-2)}
+  .blist li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+  .blist strong{display:block;font-size:16px;font-weight:500;color:var(--ink);margin-bottom:2px}
+
+  /* Gallery: header, tab pills with connectors, a contained horizontal track */
+  .ghead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:40px;padding-top:20px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
+  .ghead .ar{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1px solid var(--rule-2);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+  .ghead .ar svg{width:13px;height:13px}
+  .ghead b{font-weight:500;font-size:14px;color:var(--ink)}
+  .ghead .hint{margin-left:auto}
+  @media(max-width:700px){.ghead .hint{margin-left:34px;flex-basis:100%}}
+  .ghead .dot{width:4px;height:4px;border-radius:50%;background:var(--rule-2)}
+  .ghead .ln{width:16px;height:1px;background:var(--rule-2)}
+  .ghead .ct{color:var(--ink-2)}
+  .tabs{display:flex;align-items:center;justify-content:flex-start;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding:1px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;height:30px;padding:0 13px;border:1px solid var(--rule-2);border-radius:999px;background:#fff;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+  .tabs button:hover{border-color:var(--ink-3)}
+  .tabs button[aria-selected="true"]{background:var(--accent-t);border-color:var(--accent)}
+  .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tabs i{flex:0 0 12px;height:1px;background:var(--rule-2)}
+  .gal{margin-top:20px;display:flex;gap:40px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .gal::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 calc(100% - 36px);scroll-snap-align:start}
+  .slide figure{margin:0;border:0;border-radius:14px;background:transparent;overflow:hidden}
+  .slide figure img{border-radius:14px;background:transparent}
+  .cap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;margin-top:18px}
+  .cap .n{display:block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .cap h4{font-size:16px;font-weight:500;letter-spacing:-.018em;color:var(--ink)}
+  .cap .t{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+  .cap p{font-size:14px;line-height:1.75;color:var(--ink-2);text-wrap:pretty}
+
+  /* Rules: editorial dividers inside a tinted frame */
+  .rulesbox{margin-top:28px;background:var(--accent-t);padding:20px;border-radius:12px}
+  .rulesbox>div{background:var(--paper);padding:24px;border-radius:10px}
+  .rulesbox h3{margin:0 0 18px!important}
+  .rulesbox h3{margin:0 0 24px}
+  .rule{border-top:1px solid var(--rule);padding:18px 4px 16px}
+  .rule h4{font-size:16px;font-weight:500;letter-spacing:-.018em;color:var(--ink)}
+  .rule p{font-size:14px;line-height:1.75;color:var(--ink-2);margin-top:4px}
+  .rule p+p{margin-top:12px}
+
+  /* On this page */
+  .toc{position:fixed;left:0;top:53px;bottom:0;z-index:40;width:var(--rail);overflow-y:auto;padding:22px 20px 40px;border-right:1px solid var(--rule);background:#FBFBFA;scrollbar-width:thin;scrollbar-color:transparent transparent;transition:scrollbar-color .3s}
+  .toc:hover{scrollbar-color:rgba(22,22,26,.16) transparent}
+  .toc::-webkit-scrollbar{width:6px}
+  .toc::-webkit-scrollbar-track{background:transparent}
+  .toc::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
+  .toc:hover::-webkit-scrollbar-thumb{background:rgba(22,22,26,.16)}
+  .toc-btn{display:none}
+  @media(max-width:1099px){
+    .toc{width:min(300px,86vw);top:49px;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);box-shadow:20px 0 50px -30px rgba(22,22,26,.4)}
+    body.toc-open .toc{transform:none}
+    .toc-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);background:#fff;border:1px solid var(--rule-2);border-radius:999px;padding:7px 14px;cursor:pointer}
+    .toc-btn svg{width:14px;height:14px}
+  }
+  .toc .cs{font-size:13px;font-weight:500;color:var(--ink)}
+  .toc .ix{font-size:16px;font-weight:500;color:var(--ink)}
+  .toc .hint{margin-top:6px;font-size:13px;color:var(--ink-3)}
+  .toc ol{list-style:none}
+  .toc>ol{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+  .toc a{display:block;color:var(--ink);font-size:14px;font-weight:500;line-height:1.5;padding:4px 0}
+  /* Tree connectors: each subheading branches off its chapter with an elbow line */
+  .toc ol ol{margin:0 0 0 5px}
+  .toc ol ol li{position:relative;padding-left:18px}
+  .toc ol ol li::before{content:"";position:absolute;left:0;top:0;width:12px;height:15px;border-left:1.5px solid #B4B4AE;border-bottom:1.5px solid #B4B4AE;border-bottom-left-radius:5px;transition:border-color .2s}
+  .toc ol ol li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid #B4B4AE}
+  .toc ol ol li:has(a.on)::before{border-color:#2E2E33;z-index:1}
+  .toc ol ol a{padding:4px 0;font-size:13px;font-weight:400;color:var(--ink-2);line-height:1.55}
+  .toc a:hover{color:#2E2E33}
+  .toc a.on{color:#2E2E33}
+  .toc ol ol a.on{font-weight:500}
+  [id]{scroll-margin-top:72px}
+  .chap{position:absolute;top:50%;left:var(--chap-left,320px);transform:translateY(-50%);display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font-family:var(--mono);font-size:11px;font-weight:600;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);opacity:0;pointer-events:none;transition:opacity .25s}
+  .chap.show{opacity:1}
+  .chap .c{font-weight:500;color:var(--ink-3)}
+  .chap .t{transition:opacity .18s}
+  .chap .t.swap{opacity:0}
+  @media(max-width:1099px){.chap{display:none}}
+
+  @media(max-width:1100px){
+    .art,.bar{padding:0 32px}
+    .split{grid-template-columns:1fr;gap:28px}
+    .intro{position:static}
+    .mast-grid{grid-template-columns:1fr;row-gap:28px}
+    .mast .stand{margin-top:0}
+  }
+  @media(max-width:700px){
+    .art,.bar{padding:0 16px}
+    .ch{padding:40px 0}
+    .mast{padding:96px 0 48px}
+    .slide{flex-basis:calc(100% - 24px)}
+    .gal{gap:16px}
+    .cap{grid-template-columns:1fr;gap:8px}
+    .rulesbox{padding:10px}.rulesbox>div{padding:20px 16px}.rule{padding:20px 4px 14px}
+    .ilist.callouts li{padding:18px 16px 18px 64px}.ilist.callouts .pi{left:14px;top:18px}
+    .blist li{padding-left:28px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="back" href="index.html#work">← Back to work</a>
+    <button class="toc-btn" type="button" aria-expanded="false" aria-controls="toc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span class="tl">On this page</span></button>
+    <div class="who"><b>Vaibhavi Patankar</b> · Case study 01</div>
+  </div>
+  <div class="chap" aria-live="polite"><span class="c"></span><span class="t"></span></div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<nav class="toc" id="toc" aria-label="On this page">
+  <div class="ix">On this page</div>
+  <ol>
+    <li><a href="#context">Context</a><ol><li><a href="#context">Different bookings, one indivisible trip</a></li></ol></li>
+    <li><a href="#discovery">Discovery</a><ol><li><a href="#discovery">The process wasn't slow, it was fragmented</a></li></ol></li>
+    <li><a href="#framing">Problem framing</a><ol><li><a href="#framing">Screens around a fragmented process stay fragmented</a></li></ol></li>
+    <li><a href="#mapping">Object mapping</a><ol><li><a href="#mapping">The package became the unit of work</a></li></ol></li>
+    <li><a href="#ia">Information architecture</a><ol><li><a href="#ia">Navigation that follows the object map</a></li></ol></li>
+    <li><a href="#interaction">Interaction design</a><ol>
+      <li><a href="#interaction">One canvas that changes what it permits</a></li>
+      <li><a href="#menu">The package is the menu</a></li>
+      <li><a href="#rules">Two rules the states enforce</a></li>
+      <li><a href="#money">Money at the moment of choosing</a></li>
+      <li><a href="#panel">Context without leaving the package</a></li>
+      <li><a href="#offline">Offline, but on the record</a></li>
+    </ol></li>
+    <li><a href="#impact">Impact</a><ol><li><a href="#impact">Why starting with objects paid off</a></li></ol></li>
+  </ol>
+</nav>
+
+<main class="art">
+
+  <div class="mast">
+    <div class="num rv">Case study 01</div>
+    <div class="mast-grid rv">
+      <h1>A True <i>Unit of Work</i></h1>
+      <p class="stand">Rebuilt a travel operations platform scattered across spreadsheets, email and phone calls around a single stateful object, giving multiple operators one place to assemble, price, approve and book a doctor's entire conference trip, with spend visible before it happens and every approval on record.</p>
+      <div><div class="mk">Skills and scope</div><div class="mv">Discovery · Problem reframing · Object modelling (OOUX) · Information architecture · Interaction design and UI · State and permission design · Developer handoff</div></div>
+      <div><div class="mk">Domain</div><div class="mv">Enterprise · B2B · Travel · SaaS</div></div>
+    </div>
+  </div>
+
+  <section class="ch" id="context" data-chapter="Context" data-n="01">
+    <div class="split">
+      <div class="intro">
+        <h2>Different bookings, one indivisible trip</h2>
+      </div>
+      <div class="nar rv">
+        <p>The client coordinates travel for doctors attending medical conferences, across many events at once. One doctor's trip means flights out and back, a hotel for the event nights, an airport transfer at each end, conference registration at a set tier and pricing window, travel insurance, sometimes a visa.</p>
+        <p>Each is a separate booking, from a different supplier, at its own price, under its own rules, and they have to be approved, capped and reported together. Travel operators inside the client's team do the assembling. The doctor is the traveller, reachable by phone between sessions, and never touches the system. All of it ran on spreadsheets, email and phone calls.</p>
+        <figure class="stage">
+          <img src="assets/case01-old-system.png" alt="The old system: a tracking sheet, a call log, an email thread, a hotel options sheet and a cost summary, each holding part of one trip" />
+          <figcaption>The old system. One trip spread across a tracking sheet, call logs, an approval thread, a hotel options sheet and a cost summary, each holding part of the answer and none holding all of it.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="discovery" data-chapter="Discovery" data-n="02">
+    <div class="split">
+      <div class="intro">
+        <h2>The process wasn't slow, it was fragmented</h2>
+      </div>
+      <div class="nar rv">
+        <p>The brief was straightforward. Replace several tools with one, make the work easier, and don't change how anyone works. The client wasn't ready to give up the offline half of the job, the call to a hotel manager, the fare held by phone, the approval given verbally between sessions, and asked for screens that accommodated all of it.</p>
+        <p>Watching the work showed something other than slowness. Operators were re-opening sent mail to work out which version of an itinerary a doctor had agreed to. The spreadsheet didn't know about the approval in an inbox, which didn't know about the room booked by phone.</p>
+        <ul class="ilist callouts">
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg></span><span class="pk">No system status visibility</span><strong>Nobody could say where a trip had got to.</strong> Progress lived in the head of whoever last touched it, so answering "is this doctor ready to travel" meant asking a person.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><span class="pk">Lagging feedback on constraints</span><strong>Spend only became visible after it happened.</strong> Sponsors cap the budget per traveller, but with costs spread across separate bookings and tools, the total was estimated during assembly and confirmed at reconciliation, too late to change anything.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></span><span class="pk">No audit trail</span><strong>Anything agreed offline left no trace.</strong> A call, a direct deal, a verbal approval. All real, all invisible, and exactly the part the client wanted to keep.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="framing" data-chapter="Problem framing" data-n="03">
+    <div class="split">
+      <div class="intro">
+        <h2>Screens around a fragmented process stay fragmented</h2>
+      </div>
+      <div class="nar rv">
+        <p>The first request was concrete. Keep the existing loop and put it on screens: compile a doctor's itinerary in a spreadsheet, upload it to their record, download it, email it out, and re-upload the revised file once it had been argued over.</p>
+        <p>That is a file store. The platform held a copy of a document being decided somewhere else. No version was authoritative, because the current one sat in somebody's inbox. Approval attached to nothing, because it happened in a reply. Once the file left, the system could not say whether it had been approved, revised or acted on.</p>
+        <p>Putting fragments on screens only gives you better looking fragments. What was missing wasn't a screen. It was an object: something that could exist while incomplete, move through several roles, carry its own state, and stay the single source of truth throughout.</p>
+        <figure class="stage">
+          <img src="assets/case01-upload-download.png" alt="Top: the upload and download loop, with Email out, Revise offline and Make bookings inside a band labelled Decided outside the system. Bottom: the first build, an ICCCS 2025 event record with Download package template and Upload package actions for each attendee" />
+          <figcaption>Top: the loop the client asked to keep. Everything that decides the trip happens in the shaded half, outside the system. Bottom: the first build, an event record with a template to download and a filled file to upload for each attendee.</figcaption>
+        </figure>
+        <div class="pull"><p>The workflow only gets easier if the fragments have something to belong to.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="mapping" data-chapter="Object mapping" data-n="04">
+    <div class="split">
+      <div class="intro">
+        <h2>The package became the unit of work</h2>
+        <div class="di">
+          <div><span class="k">Decision</span><p>Model the Package as the stateful unit of work, not a step inside event setup.</p></div>
+          <div><span class="k b">Impact</span><p>An operator can answer "is this trip ready, and what is left to do" from one screen instead of several tools and a phone call. Budget, approval and audit gained a single place to resolve.</p></div>
+        </div>
+      </div>
+      <div class="nar rv">
+        <p>To find that object, I mapped the domain using <strong>Object-Oriented UX</strong>: pulling nouns out of the requirements and interviews, grouping them into objects, then working out what each one holds, what it connects to and what can be done to it.</p>
+        <p>The requirements put <strong>Event</strong> at the centre. Events are created by an admin, approved by a super admin, budgeted at event level, with doctors and travel users added to them. It matched how everyone spoke: budget, invitees and approvals, all per conference.</p>
+        <h3 id="event-model">Where the Event model broke</h3>
+        <p>The mapping didn't support it. Every piece of real work happened one level down, per doctor.</p>
+        <p>The Event was how the work was labelled. The <strong>Package</strong> was where the work lived.</p>
+        <p>Read top to bottom, the map answers the three questions from discovery. Where has this trip got to? What is left to spend? Who agreed to what? Each became an attribute of the Package, its lifecycle state, its budget cap and spend, and its own audit trail, instead of a person to ask.</p>
+        <ul class="ilist callouts">
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><span class="pk">Budget split</span><strong>Budget was assigned per event but spent per doctor.</strong> The number that mattered at the moment of booking lived somewhere the Event couldn't see.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg></span><span class="pk">Decisions per doctor</span><strong>Approvals and bookings happened per doctor.</strong> Nothing was ever approved or booked for a whole conference at once.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span><span class="pk">Mixed progress</span><strong>Doctors inside one event sat at completely different stages.</strong> Some were still choosing flights while others had confirmed hotels weeks earlier.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg></span><span class="pk">Wrong kind of state</span><strong>Event states tracked the calendar, not the trip.</strong> Ongoing, in progress and completed describe a conference moving through time, not whether anyone is ready to travel.</li>
+        </ul>
+        <figure class="stage">
+          <img src="assets/case01-erd.png" alt="Object map: Admin owns Event, Super Admin approves it. Event holds Packages, assembled by a Travel User and held by an HCP. Each Package carries its HCP and parent event, its lifecycle state, its budget cap and spend, and its own audit trail, and holds Package items: Flight, Hotel, Airport transfer, Registration, Inclusion" />
+          <figcaption>The object map. The Event still exists and still gates its own creation, but the work lives in the Package, and every item inside it is priced, sourced and booked on its own.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="ia" data-chapter="Information architecture" data-n="05">
+    <div class="split">
+      <div class="intro">
+        <h2>Navigation that follows the object map</h2>
+        <div class="di">
+          <div><span class="k">Decision</span><p>Make the breadcrumb express the object hierarchy rather than the page history.</p></div>
+          <div><span class="k b">Impact</span><p>Operators never lose track of whose trip they are editing, a real risk when the traveller is absent and several packages are open at once, and get one path back from anywhere inside a sub-flow.</p></div>
+        </div>
+      </div>
+      <div class="nar rv">
+        <p>Once the objects were settled, navigation fell out of them. A fixed rail down the left switches between modules, so an operator moves between events, packages and people without leaving the shell.</p>
+        <p>Inside the module, the breadcrumb is the object hierarchy, in the same order the map describes it.</p>
+        <p>That makes it more than a trail. It keeps two answers on screen at all times, which event am I in and whose trip am I editing, even deep inside a sub-flow. Every level is also a way back: one click returns to the event or to the package being built, with no back button guessing and no half built package lost.</p>
+        <figure class="stage">
+          <img src="assets/case01-package-nav.png" alt="Package navigation: the module rail with Dashboard, Event Management, HCP Management, Budget Approvals and Reports, and the breadcrumb Manage events › ICCCS 2025 › Assign Package - Dr. Nandi Mahlangu › Add flights above the flight search" />
+          <figcaption>The rail names the modules (Dashboard, Event Management, HCP Management, Budget Approvals, Reports) and collapses to icons when the work needs the width.</figcaption>
+        </figure>
+        <figure class="stage">
+          <img src="assets/case01-breadcrumb-trail.png" alt="Breadcrumb reading Manage events › ICCCS 2025 - International Confere… › Assign Package - Dr. Nandi Mahlangu › Add flights" />
+          <figcaption>Event, then package, then the item being added.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="interaction" data-chapter="Interaction design" data-n="06">
+    <div class="split">
+      <div class="intro">
+        <h2>One canvas that changes what it permits</h2>
+        <div class="di">
+          <div><span class="k">Decision</span><p>Keep the package on one canvas for its whole life, and let its state decide what the screen offers, down to a chip row that only shows what is still missing.</p></div>
+          <div><span class="k b">Impact</span><p>Operators never switch screens between building, approval and booking, and never have to remember what is allowed. Actions that don't fit the current state simply aren't there, and an item already added can't be added twice, so there is no error to hit.</p></div>
+        </div>
+      </div>
+      <div class="nar rv">
+        <p>The package is one screen for its whole life. Instead of separate pages for building, approving and booking, the same canvas moves through six states, and each state decides what the operator can see and do. Nobody has to remember the rules, because the screen only offers what the current state allows.</p>
+        <h3 id="menu">The package is the menu</h3>
+        <p>An empty package opens with a row of component chips under one instruction. Adding a hotel removes the Hotels chip, so the row is always the inverse of what the package holds.</p>
+
+        <div class="gx" data-name="Package states">
+          <div class="ghead"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><b>Package states</b><span class="dot"></span><span class="ct">6 views</span><span class="hint">Select a tab or scroll horizontally</span></div>
+          <div class="tabs" role="tablist" aria-label="Package states">
+            <button role="tab">Empty</button><i></i><button role="tab">Draft</button><i></i><button role="tab">Under review</button><i></i><button role="tab">Active, locked</button><i></i><button role="tab">Active, unlocked</button><i></i><button role="tab">Fully booked</button>
+          </div>
+          <div class="gal">
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-state-1-empty.png" alt="Empty package: No items added to the package, with Add event registration, Add flights and Add hotels buttons, and other inclusions below. Remaining $2,500 of $2,500, Send for review disabled" /></figure>
+              <div class="cap"><div><span class="n">State 01</span><h4>Empty</h4><span class="t">A blank package, ready to build.</span></div><p>Nothing has been added, so the full $2,500 is still remaining and Send for review stays disabled. The three primary items, event registration, flights and hotels, are offered first, with the other inclusions grouped underneath, so the operator always knows where to start.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-state-2-draft.png" alt="Draft package: registration, flights, hotel and airport transfer added, each with who added it and its price. Chip row offers Travel insurance, Passport renewal and Visa application. Send for review is the primary action" /></figure>
+              <div class="cap"><div><span class="n">State 02</span><h4>Draft</h4><span class="t">Built up item by item.</span></div><p>Every item shows who added it and what it costs, and the remaining budget updates as items go in. The chip row now offers only what is still missing, and Send for review becomes the primary action.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-state-3-review.png" alt="Under review: the chip row and item controls are gone, progress shows Under review, and the action reads Awaiting review" /></figure>
+              <div class="cap"><div><span class="n">State 03</span><h4>Under review</h4><span class="t">Frozen while it is approved.</span></div><p>The chip row and item controls disappear, so nobody can change what is being approved. The action becomes Awaiting review, which tells the operator the next move belongs to someone else.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-state-4-active-locked.png" alt="Active and locked: a Locked tag beside Package Summary, Book now on flights and hotel, Upload on event registration and airport transfer, with Edit and Send booking at the top" /></figure>
+              <div class="cap"><div><span class="n">State 04</span><h4>Active, locked</h4><span class="t">Approved and ready to book.</span></div><p>A Locked tag confirms the approval. Book now appears on items sourced online, like flights and hotels, and Upload on items handled offline, like registration and transfers, to attach proof. Booking only exists in this state, so money is never committed to a plan nobody approved.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-state-5-active-unlocked.png" alt="Active and unlocked: an Unlocked tag, the chip row is back, progress has returned to Draft, and the action reads Save changes" /></figure>
+              <div class="cap"><div><span class="n">State 05</span><h4>Active, unlocked</h4><span class="t">Reopened, with the cost in plain sight.</span></div><p>Editing an approved package flips the tag to Unlocked, brings back the chip row and drops progress back to Draft. The approval is visibly void, so changes have to be saved and reviewed again before anything can be booked.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-state-6-booked.png" alt="Fully booked: every item shows its price and a Download receipt action, progress shows Fully booked, and Send booking is the primary action" /></figure>
+              <div class="cap"><div><span class="n">State 06</span><h4>Fully booked</h4><span class="t">Every item confirmed.</span></div><p>Each item swaps its booking action for Download receipt. There is nothing left to edit, and the only action left is Send booking, which sends the confirmed trip to the doctor.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rulesbox" id="rules">
+          <div>
+            <h3>Two rules the states enforce</h3>
+            <div class="rule">
+              <h4>Approval invalidation.</h4>
+              <p>Editing an approved package sends it back to Draft, so it has to be reviewed again.</p>
+              <p>The first rule happens in plain sight. Progress drops back to Draft, so nobody reads a message saying their approval is void. They watch it become void.</p>
+            </div>
+            <div class="rule">
+              <h4>Booking constraint.</h4>
+              <p>Booking is only possible once a package is Active.</p>
+              <p>The second solves a risk the client hadn't raised. Fares change constantly, so a package put together on Tuesday can cost more by Friday. The old habit was to book early to lock the price, committing money to a plan nobody had approved.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="money" data-chapter="Interaction design" data-n="06">
+    <div class="split">
+      <div class="intro">
+        <h3>Money at the moment of choosing</h3>
+        <div class="di">
+          <div><span class="k">Decision</span><p>Bring flight and hotel booking into the product through supplier APIs, and show the remaining budget on every screen.</p></div>
+          <div><span class="k b">Impact</span><p>Operators search, compare and book in one place, with no manual tallying. Every booking lands in the package with its price already counted, and an overspend shows up before they choose, not at reconciliation.</p></div>
+        </div>
+      </div>
+      <div class="nar rv">
+        <p>At the start, flights and hotels were booked offline, over the phone or on supplier sites, then added to the package by hand and tallied against the budget manually.</p>
+        <p>As we built the product, we integrated supplier APIs and booking sources for both, from live flight and hotel search to contracted hotel blocks, so operators could search, compare and book without leaving the system. That connected the dots. Once the booking happened inside the product, the price, the package and the budget lived in one place, and the whole workflow could be built around them.</p>
+        <p>On top of that, we made the budget follow the operator. The remaining amount sits on every screen, so each choice is made against what is left rather than checked afterwards.</p>
+
+        <div class="gx">
+          <div class="ghead"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><b>Budget in sub-flows</b><span class="dot"></span><span class="ct">2 views</span><span class="hint">Select a tab or scroll horizontally</span></div>
+          <div class="tabs" role="tablist" aria-label="Budget in sub-flows">
+            <button role="tab">Add hotels</button><i></i><button role="tab">Add flights</button>
+          </div>
+          <div class="gal">
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-budget-hotels.png" alt="Add hotels sub-flow with Remaining $1230 of $2,500 in the header, hotel sources on the left (IP blocks, organizer block, direct block, search hotels, add manually), priced hotel results, and a selection bar showing Hilton Garden Inn, Standard King, 1 room for 3 nights, total $580" /></figure>
+              <div class="cap"><div><span class="n">Sub-flow 01</span><h4>Add hotels</h4><span class="t">Remaining $1,230 of $2,500.</span></div><p>The budget stays in the header while comparing hotels, and the total shows before Continue.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-budget-flights.png" alt="Add flights sub-flow with Remaining $650 of $2,500 in the header, trip type and class filters, and flight results showing Economy, Premium Economy and Business fares side by side" /></figure>
+              <div class="cap"><div><span class="n">Sub-flow 02</span><h4>Add flights</h4><span class="t">Remaining $650 of $2,500.</span></div><p>Same bar, same layout. Every class is priced side by side, so it is clear which fares fit.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="panel" data-chapter="Interaction design" data-n="06">
+    <div class="split">
+      <div class="intro">
+        <h3>Context without leaving the package</h3>
+        <div class="di">
+          <div><span class="k">Decision</span><p>Put everything an operator checks while building a trip into one side panel, next to the package, instead of on separate pages.</p></div>
+          <div><span class="k b">Impact</span><p>Questions about the doctor, the event, the team or the history are answered without leaving the trip being built, so nothing is lost switching between pages.</p></div>
+        </div>
+      </div>
+      <div class="nar rv">
+        <p>Building a trip raises the same questions again and again. Does the doctor prefer a window seat? When can they travel? Who on the team handles hotels? Who changed this flight? Before, each answer meant another page, another sheet or another call.</p>
+        <p>A context panel on the right holds the answers in four tabs, opened from the icons in the far right rail. It sits beside the package, so the trip stays in view while the operator checks.</p>
+
+        <div class="gx">
+          <div class="ghead"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><b>Context panel</b><span class="dot"></span><span class="ct">4 views</span><span class="hint">Select a tab or scroll horizontally</span></div>
+          <div class="tabs" role="tablist" aria-label="Context panel">
+            <button role="tab">HCP profile</button><i></i><button role="tab">Event details</button><i></i><button role="tab">Event team</button><i></i><button role="tab">Audit log</button>
+          </div>
+          <div class="gal">
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-panel-hcp.png" alt="Context panel showing the HCP profile for Dr. Nandi Mahlangu: contact details, local time, frequent flyer number, airline, seat, meal and wheelchair preferences" /></figure>
+              <div class="cap"><div><span class="n">Panel 01</span><h4>HCP profile</h4><span class="t">The traveller, at a glance.</span></div><p>Contact details, local time, frequent flyer number and travel preferences, so seats, airlines and meals match the doctor without a phone call.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-panel-event.png" alt="Context panel showing event details for ICCCS 2025: dates, location, website and a travel window of one day before to one day after" /></figure>
+              <div class="cap"><div><span class="n">Panel 02</span><h4>Event details</h4><span class="t">The conference behind the trip.</span></div><p>Dates, location and the travel window, so flights and hotel nights are booked inside the range the sponsor allows.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-panel-team.png" alt="Context panel showing the event team: two admins and twelve travel users, each with what they handle, such as inclusions, hotels and flights" /></figure>
+              <div class="cap"><div><span class="n">Panel 03</span><h4>Event team</h4><span class="t">Who is working on this event.</span></div><p>Admins and travel users, with what each one handles, so the operator knows who to ask or hand over to.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-panel-audit.png" alt="Context panel showing the audit log: changes with who made them and when, offline bookings, a rejected offline hotel booking and a flight price alert, each with a link to the item" /></figure>
+              <div class="cap"><div><span class="n">Panel 04</span><h4>Audit log</h4><span class="t">Everything that happened, offline included.</span></div><p>Every change, with who made it and when. Alerts, like a flight price increase, sit in the same list with a link straight to the affected item.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="offline" data-chapter="Interaction design" data-n="06">
+    <div class="split">
+      <div class="intro">
+        <h3>Offline, but on the record</h3>
+        <div class="di">
+          <div><span class="k">Decision</span><p>Let offline work happen wherever it's needed, and record it exactly like anything booked in the system.</p></div>
+          <div><span class="k b">Impact</span><p>The team kept the workarounds they relied on, and the business still got a complete record of every trip, including what happened over the phone.</p></div>
+        </div>
+      </div>
+      <div class="nar rv">
+        <p>Not everything could move online. Some suppliers had no API, some deals were made by phone, and some limits came from the client itself. Instead of blocking those routes, the package gives each one a way in, and every one leaves a trace.</p>
+        <p>However an item gets in, it lands in the audit log like everything else: who added it, their role, when, and that it was offline. An admin can review or reject it from the same log, as the audit log above shows.</p>
+        <ul class="ilist grey">
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><path d="M13 5v2"></path><path d="M13 11v2"></path><path d="M13 17v2"></path></svg></span><span class="pk">External site</span><strong>Event registration.</strong> Done on the conference's own site, then the confirmation is uploaded against the item.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M12 6h.01"></path><path d="M16 6h.01"></path><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path></svg></span><span class="pk">Direct deal</span><strong>Hotels outside search.</strong> Rooms negotiated directly with a hotel, or not found in search, come in through <em>Add a hotel manually</em>.</li>
+          <li><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg></span><span class="pk">Client limitation</span><strong>Airport transfers.</strong> A cab service API wasn't possible because of a client limitation, so transfers are booked with the cab company directly, then added to the package with the booking uploaded as proof.</li>
+        </ul>
+
+        <div class="gx">
+          <div class="ghead"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><b>Offline items</b><span class="dot"></span><span class="ct">3 views</span><span class="hint">Select a tab or scroll horizontally</span></div>
+          <div class="tabs" role="tablist" aria-label="Offline items">
+            <button role="tab">Event registration</button><i></i><button role="tab">Hotel, added manually</button><i></i><button role="tab">Airport transfer</button>
+          </div>
+          <div class="gal">
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-offline-registration.png" alt="Add event registration dialog: registration window, category with prices from Bronze to Diamond, special notes and a mark as complimentary option" /></figure>
+              <div class="cap"><div><span class="n">Offline 01</span><h4>Event registration</h4><span class="t">Registered on the conference site.</span></div><p>The pricing window and tier are picked here, so the cost is known up front, and the confirmation is uploaded once it's booked.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-offline-hotel.png" alt="Add hotels sub-flow with Add a hotel manually selected: hotel name, room type, price per night, total booking price and special notes, with the remaining budget in the header" /></figure>
+              <div class="cap"><div><span class="n">Offline 02</span><h4>Hotel, added manually</h4><span class="t">A direct deal, inside the same flow.</span></div><p>The fifth source in the hotel flow. Same layout and same budget bar as search, so a phone deal is held to the same cap.</p></div>
+            </div>
+            <div class="slide" role="tabpanel">
+              <figure><img src="assets/case01-offline-transfer.png" alt="Add airport transfer dialog over the package: one-way or by the hour, arrival, departure or city transfer, pickup and drop-off, date, time, special notes, price and a mark as complimentary option" /></figure>
+              <div class="cap"><div><span class="n">Offline 03</span><h4>Airport transfer</h4><span class="t">Booked with the cab company, recorded here.</span></div><p>Route, time, notes and price are entered by hand, so the transfer counts against the budget like any other item.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="impact" data-chapter="Impact" data-n="07">
+    <div class="split">
+      <div class="intro">
+        <h2>Why starting with objects paid off</h2>
+      </div>
+      <div class="nar rv">
+        <p>The client asked for screens. I gave them a system using object-oriented UX: one object holding state, budget, approval and history.</p>
+        <h3 id="shipped">What shipped</h3>
+        <p>The platform shipped in three parts: package assembly, with its six states and the budget on every screen; supplier APIs, so flights and hotels are searched and booked inside the product; and a context panel that keeps the doctor, the event, the team and the audit log beside every trip.</p>
+        <p>Together they replaced the spreadsheets, email threads and phone calls that used to hold a trip together. Every trip now moves through one place, from the first item to the final booking, with its budget and approvals attached.</p>
+        <figure class="stage">
+          <video src="assets/case01-package-story-v2.mp4" autoplay muted loop playsinline preload="auto" aria-label="From the old manual process of spreadsheets, calls and email threads to the package: an empty package, adding the event registration, Draft, the budget following into hotel and flight search, then Under review, Active and Fully booked"></video>
+          <figcaption>The package, from first item to fully booked.</figcaption>
+        </figure>
+        <ul class="blist">
+          <li><strong>Single source of truth.</strong> Before, one trip lived across a spreadsheet, an inbox and someone's memory, so every status check meant chasing a person and mistakes slipped in between versions. Now each Package holds its own status, budget and history. Anyone can see where a trip stands, and work can be handed between operators without losing context, because the trip's history travels with it.</li>
+          <li><strong>Error prevention over correction.</strong> Budget and state constraints show at the point of decision, so overspend and unapproved bookings are stopped, not reconciled.</li>
+          <li><strong>Compliance by design.</strong> Approval is a state and every action is logged, offline included, giving sponsors an audit trail by default.</li>
+          <li><strong>Scalable model.</strong> Every item type shares one object structure, so new suppliers and APIs plug in without new screens.</li>
+          <li><strong>Shared vocabulary, shared components.</strong> The object map gave design, product and engineering the same names for the same things. I designed with Figma components that matched shadcn/ui one to one, so developers assembled screens from parts that already existed in code instead of rebuilding them. Handoff was faster and the UI stayed consistent across every module.</li>
+        </ul>
+        <div class="pull"><p>What started as a request for screens became the backbone the client's travel business runs on.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="art">
+    <div class="f-big rv">Building <i>tomorrow's digital products.</i></div>
+    <div class="f-row">
+      <a href="index.html#work">← Back to work</a>
+      <a href="mailto:va.designux@gmail.com">va.designux@gmail.com</a>
+      <span>© Vaibhavi Patankar 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="case-study.js"></script>
+<script>
+/* Galleries: tabs scroll a contained track; scrolling the track moves the selected tab */
+[].forEach.call(document.querySelectorAll('.gx'),function(gx){
+  var gal=gx.querySelector('.gal'),slides=[].slice.call(gal.children),tabs=[].slice.call(gx.querySelectorAll('.tabs button'));
+  function sel(i){tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i?'true':'false');t.tabIndex=k===i?0:-1})}
+  function go(i){gal.scrollTo({left:slides[i].offsetLeft-gal.offsetLeft,behavior:'smooth'})}
+  tabs.forEach(function(t,i){
+    t.type='button';
+    t.addEventListener('click',function(){sel(i);go(i)});
+    t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();var n=Math.max(0,Math.min(tabs.length-1,i+d));tabs[n].focus();sel(n);go(n)});
+  });
+  var raf;gal.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
+    var w=slides[0].offsetWidth+parseFloat(getComputedStyle(gal).columnGap||0);var i=Math.round(gal.scrollLeft/Math.max(1,w));
+    if(gal.scrollLeft+gal.clientWidth>=gal.scrollWidth-4)i=slides.length-1;sel(Math.max(0,Math.min(slides.length-1,i)));
+  })},{passive:true});
+  sel(0);
+});
+
+/* On this page: highlight the chapter and subheading in view */
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));if(!links.length)return;
+  var subs=links.filter(function(a){return a.parentNode.parentNode.parentNode.tagName==='LI'});
+  var targets=subs.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  function upd(){
+    var y=innerHeight*.3,cur=0;
+    targets.forEach(function(t,i){if(t&&t.getBoundingClientRect().top<y)cur=i});
+    links.forEach(function(a){a.classList.remove('on')});
+    var a=subs[cur];a.classList.add('on');a.parentNode.parentNode.parentNode.firstElementChild.classList.add('on');
+  }
+  addEventListener('scroll',upd,{passive:true});addEventListener('load',upd);upd();
+  /* Current chapter: one fixed pill in the header (desktop), the menu button label (smaller screens) */
+  var chap=document.querySelector('.chap'),ct=chap.querySelector('.t'),cn=chap.querySelector('.c'),tl=document.querySelector('.toc-btn .tl');
+  var secs=[].slice.call(document.querySelectorAll('.ch[data-chapter]')),last='';
+  function place(){var r=document.querySelector('.intro').getBoundingClientRect();chap.style.setProperty('--chap-left',r.left+'px')}
+  function chapUpd(){
+    var cur=null;secs.forEach(function(s){if(s.getBoundingClientRect().top<140)cur=s});
+    chap.classList.toggle('show',!!cur);
+    var name=cur?cur.getAttribute('data-chapter'):'';
+    if(tl)tl.textContent=name||'On this page';
+    if(name&&name!==last){cn.textContent=cur.getAttribute('data-n');if(last){ct.classList.add('swap');setTimeout(function(){ct.textContent=name;ct.classList.remove('swap')},180)}else ct.textContent=name;last=name}
+  }
+  addEventListener('scroll',chapUpd,{passive:true});addEventListener('resize',place);addEventListener('load',function(){place();chapUpd()});place();chapUpd();
+  var btn=document.querySelector('.toc-btn');
+  function setOpen(o){document.body.classList.toggle('toc-open',o);btn.setAttribute('aria-expanded',o?'true':'false')}
+  btn.addEventListener('click',function(e){e.stopPropagation();setOpen(!document.body.classList.contains('toc-open'))});
+  links.forEach(function(a){a.addEventListener('click',function(){setOpen(false)})});
+  document.addEventListener('click',function(e){if(!e.target.closest('.toc'))setOpen(false)});
+  addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+})();
+</script>
+</body>
+</html>
